@@ -46,7 +46,18 @@ add_library(basic_session STATIC core/basic_session.c)
 target_include_directories(basic_session PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
 target_link_libraries(basic_session PUBLIC basic_tokenizer basic_listing basic_program)
 
+# CLK-04-B0: standalone, pure C99 tick sample -> candidate REAL5.
+add_library(basic_time STATIC core/basic_time.c)
+target_include_directories(basic_time PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
+
 include(CTest)
+if(BUILD_TESTING)
+    add_executable(test_basic_time tests/test_basic_time.c)
+    target_link_libraries(test_basic_time PRIVATE basic_time)
+    add_test(NAME clk_04_b0_time_real5_ram COMMAND test_basic_time)
+    add_test(NAME clk_04_b0_time_oracle_falsification COMMAND test_basic_time --falsify)
+    set_tests_properties(clk_04_b0_time_oracle_falsification PROPERTIES WILL_FAIL TRUE)
+endif()
 # The scheduler test MUST follow include(CTest), which defines BUILD_TESTING.
 if(BUILD_TESTING)
     add_executable(test_hw4_run_scheduler tests/test_hw4_run_scheduler.c)

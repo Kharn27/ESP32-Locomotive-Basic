@@ -3474,9 +3474,11 @@ def clk06_a5_negative_tests(sources):
 
     for path in (
         ".github/workflows/clk-06-a5-acquisition.yml",
-        "tools/clk_06_a5_oracle.py",
+        "tools/clk_06_a5_di_ei_oracle.py",
         "tests/test_clk_06_a5_di_ei_oracle.py",
         "tests/fixtures/cpc6128/clk_06_a5_di_ei/corpus.json",
+        "tests/fixtures/cpc6128/clk_06_a5_di_ei/evidence/clk-06-a5-raw-777d1763.zip",
+        "tests/fixtures/cpc6128/clk_06_a5_di_ei/evidence/clk-06-a5-seal-777d1763.zip",
         "docs/CLK-06-A5-di-ei-oracle.md",
     ):
         demand(CLK06_A5_WORKFLOW in triggered_names([path], sources),
@@ -3486,10 +3488,14 @@ def clk06_a5_negative_tests(sources):
         print("CI-OPT3 CLK06_A5_PR_ROUTE_VERIFIED", path)
     for path in (
         "tools/clk_06_a3_oracle.py",
+        "tools/clk_06_a4_oracle.py",
+        "tests/fixtures/cpc6128/clk_06_a4_ch23/corpus.json",
+        "docs/CLK-06-A4-ch23-cpc-oracle.md",
+        "tests/fixtures/cpc6128/clk_06_a5_di_ei_sibling/corpus.json",
         "tests/fixtures/cpc6128/clk_06_a3_ch01/corpus.json",
         "tests/fixtures/cpc6128/clk_04_a5_product_ram/corpus.json",
-        "tools/clk_04_a5_a5_product_ram.py",
-        ".github/workflows/clk-04-a5-numeric-pipeline.yml",
+        "tools/clk_04_a4_a5_product_ram.py",
+        ".github/workflows/clk-04-a4-numeric-pipeline.yml",
         "tools/ci/opt3_routing.py",
         "core/basic_executor.c",
         "firmware/esp32_display_probe/main/main.c",

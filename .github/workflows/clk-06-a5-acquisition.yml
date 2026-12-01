@@ -89,8 +89,8 @@ jobs:
           MANIFEST="$RUNNER_TEMP/clk06-a5-raw/manifest.json"
           test -s "$MANIFEST"
           SEAL="$(sha256sum "$MANIFEST" | awk '{print $1}')"
-          printf 'CLK06_A4_EXTERNAL_MANIFEST_SHA256=%s\n' "$SEAL"
-          printf 'CLK06_A4_ACQUISITION_HEAD=%s\n' "$EXPECTED_HEAD"
+          printf 'CLK06_A5_EXTERNAL_MANIFEST_SHA256=%s\n' "$SEAL"
+          printf 'CLK06_A5_ACQUISITION_HEAD=%s\n' "$EXPECTED_HEAD"
           printf 'manifest_sha256=%s\n' "$SEAL" >> "$GITHUB_OUTPUT"
           printf 'acquisition_head=%s\n' "$EXPECTED_HEAD" >> "$GITHUB_OUTPUT"
           printf '{"mission":"CLK-06-A5","head":"%s","manifest_sha256":"%s","class":"PENDING_REPLAY_AND_SCREEN_REVIEW"}\n' \
@@ -148,4 +148,4 @@ jobs:
           PY
           python3 tools/clk_06_a5_di_ei_oracle.py --verify "$RUNNER_TEMP/clk06-a5-raw-replay" \
             --head "$EXPECTED_HEAD" --seal "$EXTERNAL_SEAL"
-          echo 'CLK06_A4_RAW_REPLAY_PASS - SCREEN INTERPRETATION AND ERR/ERL STILL UNVERIFIED'
+          echo 'CLK06_A5_RAW_REPLAY_PASS - SCREEN INTERPRETATION AND ERR/ERL STILL UNVERIFIED'

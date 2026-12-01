@@ -945,7 +945,7 @@ def audit(sources):
            not re.search(r"(?m)^\s+[\w-]+: write\s*$", a5_di_ei) and
            "pull_request_target:" not in a5_di_ei,
            "CLK06_A5_PERMISSIONS_MISMATCH")
-    demand("group: clk-06-a4-" in a5_pre and
+    demand("group: clk-06-a5-" in a5_pre and
            "cancel-in-progress: false" in a5_pre and
            a5_pre.count("cancel-in-progress:") == 1,
            "CLK06_A5_CANCEL_RISK")
@@ -970,11 +970,11 @@ def audit(sources):
     demand("needs:" not in host.split("\n    steps:", 1)[0] and
            "needs: negative-tests" in capture.split("\n    steps:", 1)[0] and
            "needs: cpc-acquire" in replay.split("\n    steps:", 1)[0] and
-           "python3 tools/clk_06_a4_oracle.py --self-test" in host and
-           "python3 tools/clk_06_a4_oracle.py --check-sources" in host and
-           "-p 'test_clk_06_a4_oracle.py' -v" in host and
-           "python3 tools/clk_06_a4_oracle.py --acquire" in capture and
-           "python3 tools/clk_06_a4_oracle.py --verify" in replay,
+           "python3 tools/clk_06_a5_di_ei_oracle.py --self-test" in host and
+           "python3 tools/clk_06_a5_di_ei_oracle.py --check-sources" in host and
+           "-p 'test_clk_06_a5_di_ei_oracle.py' -v" in host and
+           "python3 tools/clk_06_a5_di_ei_oracle.py --acquire" in capture and
+           "python3 tools/clk_06_a5_di_ei_oracle.py --verify" in replay,
            "CLK06_A5_EVIDENCE_PIPELINE_INCOMPLETE")
     demand(capture.count("image: " + PAPER_IMAGE) == 1 and
            capture.count(PAPER_ROM) == 1 and

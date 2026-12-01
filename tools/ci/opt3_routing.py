@@ -6,6 +6,10 @@ acquisition jobs still enforce their branch/HEAD and ROM/GHCR guards.
 """
 import argparse
 import fnmatch
+import hashlib
+import io
+import json
+import zipfile
 import re
 import subprocess
 import sys
@@ -353,6 +357,70 @@ class UnsafeRoute(ValueError):
 def demand(yes, code):
     if not yes:
         raise UnsafeRoute(code)
+
+
+
+# CLK-06-A5-C1: original GitHub Actions ZIPs, not repackaged copies.
+CLK06_A5_HIST_DIR = ROOT / "tests/fixtures/cpc6128/clk_06_a5_di_ei/evidence"
+CLK06_A5_HIST_HEAD = "777d176364b05290fb75b07061663e6155e25974"
+CLK06_A5_HIST_MANIFEST = "7aa748670ca07cd164fb608865eaba558c2708050372622a4adfd2a82a40904e"
+
+
+def audit_clk06_a5_historical_zips(raw=None, seal=None):
+    """Check original byte hashes, external seal and bounded HEAD. No mutation."""
+    if raw is None:
+        raw = (CLK06_A5_HIST_DIR / "clk-06-a5-raw-777d1763.zip").read_bytes()
+    if seal is None:
+        seal = (CLK06_A5_HIST_DIR / "clk-06-a5-seal-777d1763.zip").read_bytes()
+    demand(len(raw) == 183057 and
+           hashlib.sha256(raw).hexdigest() ==
+           "22ed338298d44a01dff469d496e7bbbc3ac163ef77a654a7fbb107053a631042" and
+           len(seal) == 321 and
+           hashlib.sha256(seal).hexdigest() ==
+           "d59a62f2d9bb895f9202d86718cfae74f434d4eaea5d9d4399d6a1e7b71d0c2e",
+           "CLK06_A5_HIST_ZIP_BYTES_DRIFT")
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            names = z.namelist()
+            demand(len(names) == 119 and len(set(names)) == len(names) and
+                   "manifest.json" in names and
+                   not any(n.lower().endswith((".rom", ".sna", ".dsk"))
+                           for n in names),
+                   "CLK06_A5_HIST_ZIP_MEMBER_DRIFT")
+            manifest = z.read("manifest.json")
+        with zipfile.ZipFile(io.BytesIO(seal)) as z:
+            demand(z.namelist() == ["clk06-a5-seal.json"],
+                   "CLK06_A5_HIST_SEAL_MEMBER_DRIFT")
+            external = json.loads(z.read("clk06-a5-seal.json"))
+        meta = json.loads(manifest)
+    except (ValueError, KeyError, zipfile.BadZipFile) as exc:
+        raise UnsafeRoute("CLK06_A5_HIST_ZIP_UNREADABLE") from exc
+    demand(hashlib.sha256(manifest).hexdigest() == CLK06_A5_HIST_MANIFEST
+           and meta.get("head") == CLK06_A5_HIST_HEAD
+           and meta.get("status") == "ACQUIRED_PENDING_SCREEN_REVIEW"
+           and external == {"mission": "CLK-06-A5",
+                            "head": CLK06_A5_HIST_HEAD,
+                            "manifest_sha256": CLK06_A5_HIST_MANIFEST,
+                            "class": "PENDING_REPLAY_AND_SCREEN_REVIEW"},
+           "CLK06_A5_HIST_SEAL_OR_HEAD_DRIFT")
+    return raw, seal
+
+
+def clk06_a5_historical_zip_negative_tests():
+    raw, seal = audit_clk06_a5_historical_zips()
+    for label, x, y in (
+            ("RAW_BIT", raw[:-1] + bytes([raw[-1] ^ 1]), seal),
+            ("SEAL_BIT", raw, seal[:-1] + bytes([seal[-1] ^ 1])),
+            ("RAW_TRUNCATED", raw[:-1], seal),
+            ("SEAL_TRUNCATED", raw, seal[:-1])):
+        try:
+            audit_clk06_a5_historical_zips(x, y)
+        except UnsafeRoute as exc:
+            demand(str(exc) == "CLK06_A5_HIST_ZIP_BYTES_DRIFT",
+                   "CLK06_A5_HIST_WRONG_REJECTION_" + label)
+        else:
+            raise UnsafeRoute("CLK06_A5_HIST_TAMPERING_ACCEPTED_" + label)
+        print("CI-OPT3 CLK06_A5_HIST_ZIP_FALSIFICATION_REJECTED", label)
 
 
 def filters(yaml_text):
@@ -3438,6 +3506,7 @@ def negative_tests(sources):
     clk06_a3_negative_tests(sources)
     clk06_a4_negative_tests(sources)
     clk06_a5_negative_tests(sources)
+    clk06_a5_historical_zip_negative_tests()
     clk04_a4_negative_tests(sources)
     c6_d1_negative_tests(sources)
     clk04_a3_negative_tests(sources)
@@ -3576,6 +3645,7 @@ def main():
                " actual=" + actual)
     sources = {p.name: p.read_text() for p in WORKFLOWS.glob("*.yml")}
     audit(sources)
+    audit_clk06_a5_historical_zips()
     if a.self_test:
         negative_tests(sources)
     if a.base_sha:

@@ -123,11 +123,16 @@ l'enregistrement nominatif A5 dans `CPC_ACQUISITION`, avec
 **50 workflows, 5 familles**, négatifs falsifiants et sans waiver.
 Le workflow A5 corrige seulement les étiquettes informatives A4→A5,
 sans mutation des mécanismes de capture, du collecteur ni des sources.
-Les deux ZIP historiques doivent être archivés comme **octets originaux**.
-La conservation persistante dans le dépôt doit être vérifiée par présence
-des fichiers physiques et comparaison SHA256 : les seuls liens Actions
-ci-dessus ont une rétention limitée et ne constituent pas une archive
-pérenne du dépôt.
+Les deux ZIP historiques sont désormais conservés **bit-à-bit dans le dépôt** :
+`tests/fixtures/cpc6128/clk_06_a5_di_ei/evidence/clk-06-a5-raw-777d1763.zip`
+et `tests/fixtures/cpc6128/clk_06_a5_di_ei/evidence/clk-06-a5-seal-777d1763.zip`.
+Leurs Git blob SHA1 `bd51642e213504126b2d1c74cd3c085004f5ba97`
+et `d4dbc23487e9abdeb1d71d7163c24b9fa5aed0a8` sont identiques
+à `git hash-object` exécuté sur les deux ZIP originaux.
+CI-OPT3 vérifie désormais sur chaque HEAD les SHA256 et tailles des ZIP,
+l'inventaire brut, le manifeste, le HEAD historique et le sceau externe,
+avec falsifications de corruption/troncature. Le manifeste RAW lui-même
+n'a pas été modifié. Voir le `README.md` dans le dossier `evidence/`.
 
 **Statut :** PR #401 DRAFT, non fusionnée ; revue et décision réservées
 au Pilotage. CYD : `ON_DEVICE_NOT_APPLICABLE_A5`.
